@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Nyxil: Adapt or Be Taken</title>
+<style>
+body {
+    background-color: black;
+    color: lime;
+    font-family: monospace;
+}
+#game {
+    white-space: pre;
+    font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<h2>Nyxil: Adapt or Be Taken</h2>
+<p>Move with W A S D keys</p>
+<div id="game"></div>
+<p id="stats"></p>
+<p id="message"></p>
+
+<script>
+let player = {
+    x: 1,
+    y: 1,
+    hp: 100,
+    clues: 0,
+    adaptation: "None"
+};
+
+let map = [
+"############",
+"#..F....H..#",
+"#..##..F...#",
+"#....R.....#",
+"#..H....##.#",
+"#......F...#",
+"#..##....H.#",
+"#.....R....#",
+"#..F......S#",
+"############"
+];
+
+function drawMap() {
+    let display = "";
+    for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map[y].length; x++) {
+            if (x === player.x && y === player.y) {
+                display += "N";
+            } else {
+                display += map[y][x];
+            }
+        }
+        display += "\n";
+    }
+    document.getElementById("game").textContent = display;
+    document.getElementById("stats").textContent =
+        "HP: " + player.hp +
+        " | Clues: " + player.clues +
+        " | Adaptation: " + player.adaptation;
+}
+
+function checkTile() {
+    let tile = map[player.y][player.x];
+
+    if (tile === "F") {
+        player.adaptation = "Forest";
+        setMessage("You adapt to the forest.");
+    }
+
+    if (tile === "R") {
+        player.adaptation = "River";
+        setMessage("You adapt to the river.");
+    }
+
+    if (tile === "H") {
+        if (player.adaptation === "Forest") {
+            player.clues++;
+            setMessage("You hide from the hunter.");
+        } else {
+            player.hp -= 20;
+            setMessage("Hunter injures you!");
+        }
+    }
+
+    if (tile === "S") {
+        player.clues++;
+        setMessage("You find a clue about your sister!");
+    }
+
+    if (player.hp <= 0) {
+        alert("You were captured!");
+        location.reload();
+    }
+
+    if (player.clues >= 3) {
+        alert("You found your sister! GOOD ENDING!");
+        location.reload();
+    }
+}
+
+function setMessage(msg) {
+    document.getElementById("message").textContent = msg;
+}
+
+document.addEventListener("keydown", function(event) {
+    let key = event.key.toLowerCase();
+
+    if (key === "w" && map[player.y - 1][player.x] !== "#") player.y--;
+    if (key === "s" && map[player.y + 1][player.x] !== "#") player.y++;
+    if (key === "a" && map[player.y][player.x - 1] !== "#") player.x--;
+    if (key === "d" && map[player.y][player.x + 1] !== "#") player.x++;
+
+    checkTile();
+    drawMap();
+});
+
+drawMap();
+</script>
+
+</body>
+</html>
